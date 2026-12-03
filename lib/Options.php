@@ -31,40 +31,27 @@ final class Options
         return self::discoveryUrl();
     }
 
-    /** Скрыть штатные и сторонние альтернативы Collabora в меню Диска. */
+    /** Скрыть Google Docs, MS Office Online и Office365 из меню Диска (0.3.12). */
     public static function onlyCollaboraInMenu(): bool
     {
         return \Bitrix\Main\Config\Option::get(self::MODULE_ID, 'only_collabora_in_menu', 'N') === 'Y';
     }
 
-    public static function updateOnlyCollaboraInMenu(bool $enabled): void
+    public static function restoreDiskDocumentsEnabled(): void
     {
         $previousValue = \Bitrix\Main\Config\Option::get(
             self::MODULE_ID,
             self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
             ''
         );
-
-        if ($enabled) {
-            if ($previousValue === '') {
-                $previousValue = \Bitrix\Main\Config\Option::get('disk', 'documents_enabled', 'Y');
-                \Bitrix\Main\Config\Option::set(
-                    self::MODULE_ID,
-                    self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
-                    $previousValue
-                );
-            }
-
-            \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', 'N');
+        if ($previousValue === '') {
             return;
         }
 
-        if ($previousValue !== '') {
-            \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', $previousValue);
-            \Bitrix\Main\Config\Option::delete(self::MODULE_ID, [
-                'name' => self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
-            ]);
-        }
+        \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', $previousValue);
+        \Bitrix\Main\Config\Option::delete(self::MODULE_ID, [
+            'name' => self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
+        ]);
     }
 
     /** Штатный флажок Диска: без него меню «Редактировать» не показывает внешние службы. */
