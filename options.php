@@ -18,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
         Option::set($module_id, $field, trim((string) ($_POST[$field] ?? '')));
     }
     Option::set($module_id, 'verify_proof', isset($_POST['verify_proof']) ? 'Y' : 'N');
-    Option::set($module_id, 'only_collabora_in_menu', isset($_POST['only_collabora_in_menu']) ? 'Y' : 'N');
+    $onlyCollabora = isset($_POST['only_collabora_in_menu']);
+    Option::set($module_id, 'only_collabora_in_menu', $onlyCollabora ? 'Y' : 'N');
+    \Collabora\Docs\Bitrix\Options::updateOnlyCollaboraInMenu($onlyCollabora);
     LocalRedirect($APPLICATION->GetCurPage() . '?mid=' . urlencode($module_id) . '&lang=' . LANGUAGE_ID . '&saved=Y');
 }
 
@@ -30,11 +32,12 @@ $discovery = htmlspecialcharsbx((string) Option::get(
 $public = htmlspecialcharsbx((string) Option::get($module_id, 'public_base', ''));
 $proof = Option::get($module_id, 'verify_proof', 'Y') === 'Y';
 $onlyCollabora = Option::get($module_id, 'only_collabora_in_menu', 'N') === 'Y';
+$documentsEnabled = Option::get('disk', 'documents_enabled', 'Y') === 'Y';
 $cloudEditing = Option::get('disk', 'disk_allow_create_file_by_cloud', 'Y') === 'Y';
 ?>
-<?php if (!$cloudEditing): ?>
+<?php if (!$cloudEditing || !$documentsEnabled): ?>
 <div class="adm-info-message-wrap adm-info-message-red"><div class="adm-info-message">
-    <?= Loc::getMessage('COLLABORA_DOCS_WOPI_OPT_CLOUD_OFF') ?>
+    <?= Loc::getMessage(!$cloudEditing ? 'COLLABORA_DOCS_WOPI_OPT_CLOUD_OFF' : 'COLLABORA_DOCS_WOPI_OPT_DOCUMENTS_OFF') ?>
 </div></div>
 <?php endif; ?>
 <form method="post" action="<?= htmlspecialcharsbx($APPLICATION->GetCurPage()) ?>?mid=<?= urlencode($module_id) ?>&amp;lang=<?= LANGUAGE_ID ?>">
