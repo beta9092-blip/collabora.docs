@@ -15,6 +15,9 @@ final class Options
 {
     public const MODULE_ID = 'collabora.docs';
     public const DEFAULT_DISCOVERY_URL = 'https://collabora.example.com/hosting/discovery';
+    private const BITRIX24_DOCS_PREVIOUS_ENABLED = 'bitrix24_docs_previous_documents_enabled';
+    private const NO_OPTION_SNAPSHOT = '__collabora_docs_no_snapshot__';
+    private const MISSING_DISK_OPTION = '__collabora_docs_missing__';
 
     public static function discoveryUrl(): string
     {
@@ -34,6 +37,60 @@ final class Options
     public static function onlyCollaboraInMenu(): bool
     {
         return \Bitrix\Main\Config\Option::get(self::MODULE_ID, 'only_collabora_in_menu', 'N') === 'Y';
+    }
+
+    public static function updateBitrix24DocsVisibility(bool $hide): void
+    {
+        $previousValue = \Bitrix\Main\Config\Option::get(
+            self::MODULE_ID,
+            self::BITRIX24_DOCS_PREVIOUS_ENABLED,
+            self::NO_OPTION_SNAPSHOT
+        );
+
+        if ($hide) {
+            if ($previousValue === self::NO_OPTION_SNAPSHOT) {
+                $previousValue = \Bitrix\Main\Config\Option::get(
+                    'disk',
+                    'documents_enabled',
+                    self::MISSING_DISK_OPTION
+                );
+                \Bitrix\Main\Config\Option::set(
+                    self::MODULE_ID,
+                    self::BITRIX24_DOCS_PREVIOUS_ENABLED,
+                    $previousValue
+                );
+            }
+
+            \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', 'N');
+            \Bitrix\Main\Config\Option::set(self::MODULE_ID, 'hide_bitrix24_docs', 'Y');
+            return;
+        }
+
+        self::restoreBitrix24DocsVisibility();
+        \Bitrix\Main\Config\Option::set(self::MODULE_ID, 'hide_bitrix24_docs', 'N');
+    }
+
+    public static function restoreBitrix24DocsVisibility(): void
+    {
+        $previousValue = \Bitrix\Main\Config\Option::get(
+            self::MODULE_ID,
+            self::BITRIX24_DOCS_PREVIOUS_ENABLED,
+            self::NO_OPTION_SNAPSHOT
+        );
+        if ($previousValue === self::NO_OPTION_SNAPSHOT) {
+            return;
+        }
+
+        if (\Bitrix\Main\Config\Option::get('disk', 'documents_enabled', 'N') === 'N') {
+            if ($previousValue === self::MISSING_DISK_OPTION) {
+                \Bitrix\Main\Config\Option::delete('disk', ['name' => 'documents_enabled']);
+            } else {
+                \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', $previousValue);
+            }
+        }
+        \Bitrix\Main\Config\Option::delete(self::MODULE_ID, [
+            'name' => self::BITRIX24_DOCS_PREVIOUS_ENABLED,
+        ]);
     }
 
     /** Штатный флажок Диска: без него меню «Редактировать» не показывает внешние службы. */
