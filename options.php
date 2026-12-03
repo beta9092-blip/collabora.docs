@@ -13,8 +13,6 @@ if (!$USER->IsAdmin()) {
     $APPLICATION->AuthForm(Loc::getMessage('ACCESS_DENIED'));
 }
 
-\Collabora\Docs\Bitrix\Options::restoreDiskDocumentsEnabled();
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && check_bitrix_sessid()) {
     foreach (['discovery_url', 'public_base'] as $field) {
         Option::set($module_id, $field, trim((string) ($_POST[$field] ?? '')));

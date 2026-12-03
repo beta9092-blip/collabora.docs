@@ -15,7 +15,6 @@ final class Options
 {
     public const MODULE_ID = 'collabora.docs';
     public const DEFAULT_DISCOVERY_URL = 'https://collabora.example.com/hosting/discovery';
-    private const DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA = 'disk_documents_enabled_before_only_collabora';
 
     public static function discoveryUrl(): string
     {
@@ -35,23 +34,6 @@ final class Options
     public static function onlyCollaboraInMenu(): bool
     {
         return \Bitrix\Main\Config\Option::get(self::MODULE_ID, 'only_collabora_in_menu', 'N') === 'Y';
-    }
-
-    public static function restoreDiskDocumentsEnabled(): void
-    {
-        $previousValue = \Bitrix\Main\Config\Option::get(
-            self::MODULE_ID,
-            self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
-            ''
-        );
-        if ($previousValue === '') {
-            return;
-        }
-
-        \Bitrix\Main\Config\Option::set('disk', 'documents_enabled', $previousValue);
-        \Bitrix\Main\Config\Option::delete(self::MODULE_ID, [
-            'name' => self::DISK_DOCUMENTS_ENABLED_BEFORE_ONLY_COLLABORA,
-        ]);
     }
 
     /** Штатный флажок Диска: без него меню «Редактировать» не показывает внешние службы. */

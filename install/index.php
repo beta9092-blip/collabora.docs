@@ -89,7 +89,6 @@ class collabora_docs extends CModule
             'CONDITION' => '#^/collabora/wopi/files/(.+)$#',
             'PATH' => '/collabora/wopi/index.php',
         ]);
-        \Collabora\Docs\Bitrix\Options::restoreDiskDocumentsEnabled();
         $this->deleteCurrentTree('/collabora');
         $this->dropTables();
         Option::delete($this->MODULE_ID);
